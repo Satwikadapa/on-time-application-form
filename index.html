@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>On Time - Application Records</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="appbar">
+  <div class="brandmark">
+    <span class="ot-mini">OT</span>
+    <div class="bm-txt"><b>On Time</b><small>Domestic Workers Recruitment Agency</small></div>
+  </div>
+  <nav class="tabs" id="tabs">
+    <button type="button" data-tab="form" class="on">Application form</button>
+    <button type="button" data-tab="records">Records</button>
+    <button type="button" data-tab="settings">Settings</button>
+  </nav>
+  <div class="sync-pill" id="syncPill" title="Google Sheet sync status">Saved on this PC</div>
+</div>
+
+<main>
+  <!-- ================= FORM ================= -->
+  <section id="view-form" class="view on">
+    <aside class="panel">
+      <div class="panel-sec">
+        <div class="sec-title">Record</div>
+        <label for="f_appNo">Application number</label>
+        <div class="inline">
+          <input id="f_appNo" type="text" spellcheck="false">
+          <button type="button" class="btn tiny" id="btnNewNo" title="Take the next number">Next no.</button>
+        </div>
+        <label for="f_mobile">Mobile number (office use)</label>
+        <input id="f_mobile" type="text" inputmode="tel" placeholder="e.g. 98765 43210">
+        <div class="hint">Searchable. Printed in a small office line under the form, not inside it.</div>
+      </div>
+
+      <div class="panel-sec">
+        <div class="sec-title">Photo</div>
+        <div class="photo-drop" id="photoDrop">
+          <span class="pd-empty">No photo yet<br><small>Passport size, straight from the phone or camera</small></span>
+        </div>
+        <div class="inline gap">
+          <button type="button" class="btn tiny" id="btnPickPhoto">Choose photo</button>
+          <button type="button" class="btn tiny ghost" id="btnClearPhoto">Remove</button>
+        </div>
+        <input type="file" id="photoFile" accept="image/*" hidden>
+      </div>
+
+      <div class="panel-sec">
+        <button type="button" class="btn primary" id="btnSave">Save record</button>
+        <button type="button" class="btn" id="btnPrint">Print this form</button>
+        <button type="button" class="btn" id="btnBlank">Print blank form</button>
+        <button type="button" class="btn ghost" id="btnDelete">Delete this record</button>
+      </div>
+
+      <div class="panel-sec hint" id="formHint">
+        Filling and printing work with no internet. Each save also goes to the Google Sheet when there is a connection.
+      </div>
+    </aside>
+
+    <div class="sheetwrap">
+      <div id="editRoot"></div>
+    </div>
+  </section>
+
+  <!-- ================= RECORDS ================= -->
+  <section id="view-records" class="view">
+    <div class="page">
+      <div class="page-head">
+        <h1>Records</h1>
+        <div class="head-actions">
+          <button type="button" class="btn" id="btnExportXlsx">Export to Excel (.xlsx)</button>
+          <button type="button" class="btn" id="btnExportCsv">Export CSV</button>
+          <button type="button" class="btn primary" id="btnNew">+ New application</button>
+        </div>
+      </div>
+      <div class="searchbar">
+        <input type="search" id="searchBox" placeholder="Search by name, mobile number or application number" autocomplete="off">
+        <span class="count" id="recCount"></span>
+      </div>
+      <div class="tablewrap">
+        <table class="rec-table" id="recTable">
+          <thead>
+            <tr>
+              <th>App No</th><th>Name</th><th>Mobile</th><th>Post</th><th>Date</th><th>Sync</th><th class="ta-r">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="recBody"></tbody>
+        </table>
+        <div class="empty" id="recEmpty" hidden>No records yet. Fill the form and press Save.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SETTINGS ================= -->
+  <section id="view-settings" class="view">
+    <div class="page narrow">
+      <div class="page-head"><h1>Settings</h1></div>
+
+      <div class="card">
+        <h2>Google Sheet sync</h2>
+        <p class="muted">The sync link is already filled in. Paste the sync key from the Apps Script log (SETUP-GUIDE step 6), then press Test connection. Records then upload in the background and changes made in the Sheet come back here.</p>
+        <label for="s_url">Google Sheet sync link (web app URL)</label>
+        <input id="s_url" type="text" spellcheck="false" placeholder="https://script.google.com/macros/s/..../exec">
+        <label for="s_sheetUrl">Google Sheet link (to open the sheet)</label>
+        <input id="s_sheetUrl" type="text" spellcheck="false" placeholder="https://docs.google.com/spreadsheets/d/....">
+        <label for="s_token">Sync key</label>
+        <input id="s_token" type="text" spellcheck="false">
+        <label class="check"><input type="checkbox" id="s_enabled"> Turn sync on</label>
+        <div class="inline gap">
+          <button type="button" class="btn primary" id="btnTestSync">Test connection</button>
+          <button type="button" class="btn" id="btnSyncNow">Sync now</button>
+          <button type="button" class="btn" id="btnOpenSheet">Open the Google Sheet</button>
+        </div>
+        <div class="hint" id="syncTestOut"></div>
+      </div>
+
+      <div class="card">
+        <h2>Backup</h2>
+        <p class="muted">Everything lives in this browser on this PC. Keep a copy: press Export backup once a week and save the file on the office PC or in Google Drive. A backup holds every record including photos.</p>
+        <div class="inline gap">
+          <button type="button" class="btn primary" id="btnBackup">Export backup (.json)</button>
+          <button type="button" class="btn" id="btnRestore">Restore from backup</button>
+          <input type="file" id="restoreFile" accept="application/json,.json" hidden>
+        </div>
+        <div class="hint" id="storageOut"></div>
+      </div>
+
+      <div class="card">
+        <h2>Danger zone</h2>
+        <p class="muted">Delete every record from this PC. Records already in the Google Sheet stay there.</p>
+        <button type="button" class="btn danger" id="btnWipe">Delete all local records</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="printRoot"></div>
+<div id="toast" class="toast"></div>
+
+<script src="xlsx.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
